@@ -1570,10 +1570,10 @@ function tickClock() {
 // The tank's timers, in Central-time minutes past midnight. The light and the
 // CO2 solenoid run on fixed schedules -- keep these in step with them.
 const SCHEDULE = {
-  co2On:    12 * 60 + 30,   // 12:30pm  CO2 on
+  co2On:    12 * 60,        // 12:00pm  CO2 on
   morning:  13 * 60,        //  1:00pm  lights start ramping up
   day:      14 * 60,        //  2:00pm  full light
-  co2Off:   19 * 60 + 30,   //  7:30pm  CO2 off
+  co2Off:   19 * 60 + 15,   //  7:15pm  CO2 off
   twilight: 20 * 60,        //  8:00pm  lights ramp down
   out:      20 * 60 + 30    //  8:30pm  lights out
 };
