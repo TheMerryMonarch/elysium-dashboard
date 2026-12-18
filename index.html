@@ -731,18 +731,19 @@ function dialValColor(cfg, v) {
 }
 
 // This tank's ORP baseline since the probe was calibrated (2026-10-14
-// 10:46-10:52 CT): the median and 5th-95th percentile of every OK reading in
-// the first stable week, the 24h windows from 2026-10-25 to 2026-11-01 10:05 CT
-// (daily medians 230-242 mV), set on 2026-11-02. It
-// replaces the provisional 193 mV, band 166-203. `since` hides the
-// calibration and the probe's recovery from it from the dial; re-take the
+// 10:46-10:52 CT): the median and 5th-95th percentile of every OK reading on
+// the plateau from 2026-12-14 00:00 to 2026-12-18 10:00 CT (daily medians
+// 342-347 mV), set on 2026-12-18. ORP levelled off there after CO2 reached the
+// tank on 2026-12-12 (lower pH lifts ORP). It replaces 237 mV, band 212-249,
+// set 2026-11-02. The probe was not recalibrated, so `since` stays: it hides
+// the calibration and the probe's recovery from it from the dial. Re-take the
 // baseline after any recalibration.
-const ORP_BASELINE = { mv: 237, band: [212, 249], since: "2026-10-14T18:30:00Z" };
+const ORP_BASELINE = { mv: 345, band: [324, 352], since: "2026-10-14T18:30:00Z" };
 // The dial's ranges (keeper's choice): ideal is the baseline band, risk is a
-// reading ~46 mV outside it (past 166 or 296 mV; moved with the baseline on
-// 2026-11-02, was 120 / 250), and a 24h swing past 45 / 65 mV is watch / risk
+// reading ~46 mV outside it (past 278 or 399 mV; moved with the baseline on
+// 2026-12-18, was 166 / 296), and a 24h swing past 45 / 65 mV is watch / risk
 // (a normal day swings ~35-40).
-const ORP_BANDS = { ideal: ORP_BASELINE.band, limit: [166, 296], swing: { watch: 45, risk: 65 } };
+const ORP_BANDS = { ideal: ORP_BASELINE.band, limit: [278, 399], swing: { watch: 45, risk: 65 } };
 
 /* ---- info tips ----
    The (i) beside a dial's name says what it measures, for visitors who don't
