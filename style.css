@@ -115,6 +115,23 @@ header {
     .watch-stats { order: 1; flex-basis: 100%; }
 }
 
+/* Viewer count. It hangs in the space already below the player, so the page
+   doesn't shift when it comes and goes. */
+
+.stream-panel { position: relative; }
+
+.gazers {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin: 0.45rem 0 0;
+    text-align: center;
+    font-size: 0.82rem;
+    line-height: 1.2;
+    color: #b9a9d6;
+}
+
 /* Lang toggle button */
 
 .lang-toggle {
