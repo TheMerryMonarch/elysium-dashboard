@@ -47,6 +47,74 @@ header {
         0 0 16px rgba(255, 106, 193, 0.6);
 }
 
+/* Watch time: a small toggle beside the LIVE badge. The stats sit in the header
+   line itself, so opening them never covers or moves the video on wide screens. */
+
+.stream-header { gap: 0.5rem 0.7rem; }
+.stream-label { margin-right: auto; }
+
+.watch-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.28rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid rgba(77, 238, 234, 0.4);
+    background: rgba(77, 238, 234, 0.07);
+    color: #a9f5f1;
+    font: inherit;
+    font-size: 0.78rem;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.watch-toggle svg {
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+}
+
+.watch-toggle:hover,
+.watch-toggle[aria-expanded="true"] {
+    border-color: #4deeea;
+    background: rgba(77, 238, 234, 0.18);
+}
+
+.watch-toggle:focus-visible {
+    outline: 2px solid #4deeea;
+    outline-offset: 2px;
+}
+
+.watch-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 1rem;
+    font-size: 0.8rem;
+    color: #b9a9d6;
+}
+
+.watch-stats[hidden],
+.watch-stats [hidden] { display: none; }
+
+.watch-stats b {
+    color: #f9eaff;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 600px) {
+    .watch-toggle { padding: 0.36rem; }
+    .watch-toggle-label { display: none; }
+}
+
+@media (max-width: 900px) {
+    .stream-header { flex-wrap: wrap; }
+    .watch-stats { order: 1; flex-basis: 100%; }
+}
+
 /* Lang toggle button */
 
 .lang-toggle {

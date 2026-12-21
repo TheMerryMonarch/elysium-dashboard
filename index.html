@@ -23,6 +23,7 @@
           data-website-id="2757bc8b-2697-483e-8e2b-94bebbe94d93"
           data-domains="elysiumshrimptank.com"></script>
   <script defer src="analytics.js"></script>
+  <script defer src="watch.js"></script>
 </head>
 
 <body>
@@ -46,6 +47,16 @@
   <section class="stream-panel">
     <div class="stream-header">
       <div class="stream-label">Live Window</div>
+      <div class="watch-stats" id="watch-stats" role="group" hidden>
+        <span class="ws-item"><span data-en="This visit" data-jp="今回">This visit</span> <b id="ws-visit"></b></span>
+        <span class="ws-item ws-saved"><span data-en="On this device" data-jp="この端末の合計">On this device</span> <b id="ws-total"></b></span>
+        <span class="ws-item ws-saved"><span data-en="Visits" data-jp="訪問回数">Visits</span> <b id="ws-visits"></b></span>
+        <span class="ws-item ws-unsaved" data-en="This browser isn't saving totals" data-jp="このブラウザでは合計を保存できません" hidden>This browser isn't saving totals</span>
+      </div>
+      <button class="watch-toggle" id="watch-toggle" type="button" aria-expanded="false" aria-controls="watch-stats">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.4V8l2.5 1.6"/></svg>
+        <span class="watch-toggle-label" data-en="Watch time" data-jp="視聴時間">Watch time</span>
+      </button>
       <div class="live-badge"><span class="live-dot"></span><span class="live-text">LIVE</span></div>
     </div>
     <div class="stream-frame">
@@ -1816,6 +1827,7 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   let hls = null;
+  let nativeBound = false;
   let running = false;
   let countdownTimer = null;
   let asleep = null;   // null = not yet decided, so the first pass always applies
@@ -1853,13 +1865,25 @@ window.addEventListener("DOMContentLoaded", () => {
     if (video.canPlayType("application/vnd.apple.mpegurl")) {
       // Safari / iOS — native HLS
       video.src = SRC;
-      video.addEventListener("playing", () => setLive(true));
-      video.addEventListener("error", () => {
-        setLive(false);
-        setTimeout(() => { running = false; start(); }, 10000);
-      });
+      // Once only: start() runs again on every retry, and a second error
+      // listener would double the retries each time round.
+      if (!nativeBound) {
+        nativeBound = true;
+        video.addEventListener("playing", () => setLive(true));
+        video.addEventListener("error", () => {
+          setLive(false);
+          setTimeout(() => { running = false; start(); }, 10000);
+        });
+      }
     } else if (window.Hls && Hls.isSupported()) {
-      hls = new Hls({ liveSyncDuration: 4, lowLatencyMode: true });
+      // liveDurationInfinity: without it the controls show a total that grows
+      // with every segment, with the playhead trailing a few seconds behind.
+      hls = new Hls({
+        liveSyncDuration: 4,
+        lowLatencyMode: true,
+        liveDurationInfinity: true,
+        backBufferLength: 30
+      });
       hls.loadSource(SRC);
       hls.attachMedia(video);
       hls.on(Hls.Events.MANIFEST_PARSED, () => setLive(true));
@@ -1875,6 +1899,12 @@ window.addEventListener("DOMContentLoaded", () => {
       });
     }
   }
+
+  // hls.js resumes a pause where it left off and stays that far behind, so
+  // pressing play after falling well back rejoins the live edge in one jump.
+  video.addEventListener("play", () => {
+    if (hls && hls.latency > 10 && hls.liveSyncPosition) video.currentTime = hls.liveSyncPosition;
+  });
 
   // Tear the player down properly at 22:00. Without this the browser spends all
   // night retrying a manifest that is deliberately gone, which is the bandwidth
