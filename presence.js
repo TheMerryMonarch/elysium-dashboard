@@ -31,7 +31,7 @@
     line.hidden = others === null;
     if (others === null) return;
     const jp = typeof currentLang !== "undefined" && currentLang === "jp";
-    if (others === 0) line.textContent = jp ? "いまはあなたとエビだけ" : "Just you and the shrimp right now";
+    if (others === 0) line.textContent = jp ? "やっと、エビとふたりきり。" : "Alone with the shrimp. At last.";
     else if (jp) line.textContent = `ほかに${others}人がのんびりエビを眺めています`;
     else line.textContent = `${others} other peaceful shrimp gazer${others === 1 ? "" : "s"} online`;
   }
