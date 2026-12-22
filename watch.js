@@ -1,4 +1,4 @@
-/* watch.js — the viewer's own watch time, shown beside the LIVE badge.
+/* watch.js — the viewer's own stats ("Your stats"), shown beside the LIVE badge.
    Everything here stays in this browser; nothing is sent anywhere. */
 (function () {
   "use strict";
@@ -63,7 +63,7 @@
   }
 
   function render() {
-    const name = jp() ? "視聴時間" : "Watch time";
+    const name = jp() ? "あなたの記録" : "Your stats";
     toggle.setAttribute("aria-label", name);   // the visible label is hidden on phones
     panel.setAttribute("aria-label", name);
     if (panel.hidden) return;

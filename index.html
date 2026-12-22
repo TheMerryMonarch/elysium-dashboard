@@ -15,6 +15,11 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
 
+  <!-- MUSASHI's mask. The .ico holds 16, 32 and 48 px; the 16 is its own cut,
+       with the eyes opened up so the face survives the size. -->
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4/dist/hls.min.js" integrity="sha384-p9vgU/7IYJWd3I4STrtqxqR/2cAQlhIX7D/HrTnIMEjjcUox165b7se7sxmm3zDg" crossorigin="anonymous"></script>
   <script src="soundscape.js" defer></script>
@@ -42,12 +47,13 @@
 
 <main>
 
+  <p class="intro" data-en="Project Elysium is an ambitious - if bizarre - attempt at creating a digital twin of an aquarium. Using that insight (and a lot of love), I hope to create a paradise for my shrimp. My dream: if you were to be reincarnated as a shrimp, you would want to live in this tank." data-jp="プロジェクト・エリジウムは、水槽のデジタルツインをつくろうという、野心的で少し風変わりな試みです。そこから得た知見と、たっぷりの愛情で、エビたちの楽園をつくりたいと思っています。私の夢は、もしエビに生まれ変わるなら、この水槽で暮らしたいと思ってもらえることです。">Project Elysium is an ambitious - if bizarre - attempt at creating a digital twin of an aquarium. Using that insight (and a lot of love), I hope to create a paradise for my shrimp. My dream: if you were to be reincarnated as a shrimp, you would want to live in this tank.</p>
+
   <!-- Live tank stream + MUSASHI, side by side on wide screens -->
   <div class="stream-row">
 
   <section class="stream-panel">
     <div class="stream-header">
-      <div class="stream-label">Live Window</div>
       <div class="watch-stats" id="watch-stats" role="group" hidden>
         <span class="ws-item"><span data-en="This visit" data-jp="今回">This visit</span> <b id="ws-visit"></b></span>
         <span class="ws-item ws-saved"><span data-en="On this device" data-jp="この端末の合計">On this device</span> <b id="ws-total"></b></span>
@@ -55,8 +61,8 @@
         <span class="ws-item ws-unsaved" data-en="This browser isn't saving totals" data-jp="このブラウザでは合計を保存できません" hidden>This browser isn't saving totals</span>
       </div>
       <button class="watch-toggle" id="watch-toggle" type="button" aria-expanded="false" aria-controls="watch-stats">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.4V8l2.5 1.6"/></svg>
-        <span class="watch-toggle-label" data-en="Watch time" data-jp="視聴時間">Watch time</span>
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2v12h12"/><path class="ws-bars" d="M5.6 11.2V9M8.9 11.2V6.6M12.2 11.2V3.8"/></svg>
+        <span class="watch-toggle-label" data-en="Your stats" data-jp="あなたの記録">Your stats</span>
       </button>
       <div class="live-badge"><span class="live-dot"></span><span class="live-text">LIVE</span></div>
     </div>
@@ -139,6 +145,7 @@
       </svg>
       <div class="mother-head-text">
         <span class="mother-title">MUSASHI</span>
+        <span class="mother-sub" data-en="AI caretaker of the tank" data-jp="水槽を見守るAI">AI caretaker of the tank</span>
       </div>
     </div>
     <div class="mother-screen" id="mother-screen">
@@ -238,6 +245,10 @@
       <section class="sensor-panel dial-panel">
         <div class="sensor-head">
           <span class="sensor-name" id="temp-label">Temperature</span>
+          <div class="info-tip" data-tip="temp">
+            <button class="info-tip-btn" type="button" aria-expanded="false" aria-describedby="temp-tip"><span aria-hidden="true">i</span></button>
+            <div class="info-tip-bubble" id="temp-tip" role="tooltip"></div>
+          </div>
           <span class="dial-status" id="temp-status" hidden></span>
         </div>
         <div id="temp-last-updated" class="sensor-subtext">Last updated —</div>
@@ -249,6 +260,10 @@
       <section class="sensor-panel dial-panel">
         <div class="sensor-head">
           <span class="sensor-name" id="ph-label">pH</span>
+          <div class="info-tip" data-tip="ph">
+            <button class="info-tip-btn" type="button" aria-expanded="false" aria-describedby="ph-tip"><span aria-hidden="true">i</span></button>
+            <div class="info-tip-bubble" id="ph-tip" role="tooltip"></div>
+          </div>
           <span class="dial-status" id="ph-status" hidden></span>
         </div>
         <div id="ph-last-updated" class="sensor-subtext">Last updated —</div>
@@ -356,12 +371,16 @@ function secondsAgo(iso) {
 /* =======================
    LANGUAGE TOGGLE
 ======================= */
+// The viewer's choice is kept in this browser. Storage can be blocked, in which
+// case even touching it throws and every visit starts in English.
+const LANG_KEY = "elysium-lang";
 let currentLang = "en";
+try { if (localStorage.getItem(LANG_KEY) === "jp") currentLang = "jp"; } catch (e) {}
+document.documentElement.lang = currentLang === "jp" ? "ja" : "en";
 
 const translations = {
   en: {
     title: "Project Elysium",
-    stream: "Live Window",
     temp: "Temperature",
     ph: "pH",
     doLabel: "Dissolved Oxygen",
@@ -376,7 +395,6 @@ const translations = {
   },
   jp: {
     title: "プロジェクト・エリジウム",
-    stream: "ライブ映像",
     temp: "水温",
     ph: "pH",
     doLabel: "溶存酸素",
@@ -393,10 +411,8 @@ const translations = {
 
 function applyLanguage() {
   const t = translations[currentLang];
+  document.documentElement.lang = currentLang === "jp" ? "ja" : "en";
   document.getElementById("title").textContent = t.title;
-
-  const sl = document.querySelector(".stream-label");
-  if (sl) sl.textContent = t.stream;
 
   const sleepIds = { "sleep-title": t.sleepTitle, "sleep-wake": t.sleepWake };
   for (const id in sleepIds) {
@@ -444,6 +460,7 @@ function applyLanguage() {
 
 function toggleLanguage() {
   currentLang = currentLang === "en" ? "jp" : "en";
+  try { localStorage.setItem(LANG_KEY, currentLang); } catch (e) {}
   applyLanguage();
 }
 // Registered here, ahead of the deferred analytics.js, whose own click listener
@@ -765,6 +782,42 @@ const ORP_BANDS = { ideal: ORP_BASELINE.band, limit: [278, 399], swing: { watch:
    above, so the copy follows a baseline re-take or a species swap. To add
    one to another dial, copy the .info-tip markup and add its key here. */
 const INFO_TIPS = {
+  temp: {
+    en: () => ({
+      label: "Why does temperature matter?",
+      body: [
+        "How warm the water is. Shrimp can't make their own heat, so the water sets their pace: how fast they eat, grow and breed.",
+        "Warm water holds less oxygen just as shrimp need more of it, so too hot is a real danger. Sudden changes stress them too."
+      ],
+      note: `Healthy for these shrimp: ${PROFILE.temp.ideal[0]}–${PROFILE.temp.ideal[1]} °F.`
+    }),
+    jp: () => ({
+      label: "水温はなぜ大切？",
+      body: [
+        "水の温かさです。エビは自分で体温をつくれないため、食べる、育つ、増えるといった活動のペースは水温で決まります。",
+        "水温が上がると、エビがより多くの酸素を必要とする一方で、水に溶ける酸素は減ります。そのため高すぎる水温は危険です。急な変化も負担になります。"
+      ],
+      note: `このエビの目安：${PROFILE.temp.ideal[0]}〜${PROFILE.temp.ideal[1]}°F`
+    })
+  },
+  ph: {
+    en: () => ({
+      label: "What is pH?",
+      body: [
+        "How acidic or alkaline the water is: 7 is neutral, and lower is more acidic. Shrimp do best within a set range, and a sudden shift is hard on them.",
+        "The CO₂ fed to the plants makes the water more acidic, so pH falls while it's on and climbs back once it's off. That's why it moves every day."
+      ],
+      note: `Healthy for these shrimp: ${PROFILE.ph.ideal[0]}–${PROFILE.ph.ideal[1]}.`
+    }),
+    jp: () => ({
+      label: "pHとは？",
+      body: [
+        "水が酸性かアルカリ性かを示す値です。7が中性で、低いほど酸性です。エビには適した範囲があり、急な変化は負担になります。",
+        "水草のために加えるCO₂は水を酸性に傾けるため、pHは注入中に下がり、止まると戻ります。毎日上下するのはこのためです。"
+      ],
+      note: `このエビの目安：${PROFILE.ph.ideal[0]}〜${PROFILE.ph.ideal[1]}`
+    })
+  },
   do: {
     en: () => ({
       label: "What is dissolved oxygen?",
@@ -808,6 +861,13 @@ const INFO_TIPS = {
         "Total dissolved solids: how much is dissolved in the water, in parts per million. Mostly minerals, which shrimp need to build a new shell each time they molt.",
         "Steady matters more than the exact number. It creeps up as waste and minerals build up, drops after a water change, and jumps when something is added."
       ],
+      // Only the line for how the dial reads now is shown (tdsTipState).
+      state: {
+        riskHigh: `The red "risk" means it's above the ${PROFILE.tds.limit[1]} ppm limit, usually because a water change is due. That's a prompt to act, not necessarily an emergency: a sudden drop would be hard on them too, so it's best brought down gradually.`,
+        riskLow: `The red "risk" means it's below the ${PROFILE.tds.limit[0]} ppm limit, so minerals may be running short. That's a prompt to act, not necessarily an emergency: it's best brought up gradually.`,
+        watchHigh: `The yellow "watch" means it's a little above the healthy range but still under the ${PROFILE.tds.limit[1]} ppm limit.`,
+        watchLow: `The yellow "watch" means it's a little below the healthy range but still over the ${PROFILE.tds.limit[0]} ppm limit.`
+      },
       note: `Healthy for these shrimp: ${PROFILE.tds.ideal[0]}–${PROFILE.tds.ideal[1]} ppm. The probe reads conductivity in µS/cm; the dial converts it to ppm at ×${TDS_PPM_PER_US}, like a TDS pen.`
     }),
     jp: () => ({
@@ -816,10 +876,27 @@ const INFO_TIPS = {
         "水に溶けているものの総量を、ppm（百万分率）で示します。大半はミネラルで、エビは脱皮のたびに新しい殻をつくるのにこれを必要とします。",
         "大切なのは数値そのものより安定していることです。老廃物やミネラルがたまるとゆっくり上がり、水換えで下がり、何かを加えると急に跳ね上がります。"
       ],
+      state: {
+        riskHigh: `赤い「危険」は、上限の${PROFILE.tds.limit[1]} ppmを超えているという意味で、たいていは水換えの時期が来ているためです。対処の合図であって、必ずしも緊急事態ではありません。急に下げるのも負担になるため、少しずつ下げるのが安全です。`,
+        riskLow: `赤い「危険」は、下限の${PROFILE.tds.limit[0]} ppmを下回っているという意味で、ミネラルが不足している可能性があります。対処の合図であって、必ずしも緊急事態ではありません。少しずつ上げるのが安全です。`,
+        watchHigh: `黄色い「注意」は、目安より少し高いものの、上限の${PROFILE.tds.limit[1]} ppmは超えていないという意味です。`,
+        watchLow: `黄色い「注意」は、目安より少し低いものの、下限の${PROFILE.tds.limit[0]} ppmは下回っていないという意味です。`
+      },
       note: `このエビの目安：${PROFILE.tds.ideal[0]}〜${PROFILE.tds.ideal[1]} ppm。プローブは電気伝導度（µS/cm）を測り、TDSペンと同じく×${TDS_PPM_PER_US}でppmに換算しています。`
     })
   }
 };
+
+// How the TDS dial reads now, for its tip: "riskHigh", "watchLow"... or "" while
+// it is ideal. dialsSetLive sets it, and the tip is refilled when it changes.
+let tdsTipState = "";
+function setTdsTipState(v) {
+  const b = PROFILE.tds, st = v == null ? "ideal" : levelStatus(v, b, DIAL_SENSORS.tds.dp);
+  const next = st === "ideal" ? "" : st + (v > b.ideal[1] ? "High" : "Low");
+  if (next === tdsTipState) return;
+  tdsTipState = next;
+  renderInfoTips();
+}
 
 // Fills each tip in the current language (run by applyLanguage).
 function renderInfoTips() {
@@ -827,9 +904,10 @@ function renderInfoTips() {
   document.querySelectorAll(".info-tip").forEach((tip) => {
     const copy = INFO_TIPS[tip.dataset.tip]?.[lang]?.();
     if (!copy) return;
+    const now = copy.state?.[tdsTipState];
     tip.querySelector(".info-tip-btn").setAttribute("aria-label", copy.label);
     tip.querySelector(".info-tip-bubble").innerHTML =
-      copy.body.map((p) => `<p>${p}</p>`).join("") + `<p class="info-tip-note">${copy.note}</p>`;
+      copy.body.map((p) => `<p>${p}</p>`).join("") + (now ? `<p>${now}</p>` : "") + `<p class="info-tip-note">${copy.note}</p>`;
   });
 }
 
@@ -1003,6 +1081,8 @@ function dialsSetLive() {
       }
     }
 
+    if (key === "tds") setTdsTipState(live);
+
     const orb = el.querySelector("[data-orb]"), bar = el.querySelector("[data-live]");
     if (orb && live != null) {
       const [x, y] = dialPt(ctx.scale(live), 0), col = cfg.tint;
@@ -1098,13 +1178,13 @@ const BIOTA = [
   {
     name: "Monte Carlo", wiki: "Micranthemum tweediei",
     type: "Plant", count: null,
-    img: "monte_carlo.png",
+    img: "monte_carlo.webp",
     blurb: "A low-growing carpeting plant with small round leaves, used for lush foreground 'lawns'. Spreads horizontally under strong light and CO₂."
   },
   {
     name: "Eleocharis vivipara", wiki: "Eleocharis vivipara",
     type: "Plant", count: null,
-    img: "grass.png",
+    img: "grass.webp",
     blurb: "A tall, grass-like aquatic sedge that forms flowing background stands. Propagates by sprouting plantlets at its blade tips — hence 'vivipara'."
   },
 ];
@@ -1154,11 +1234,19 @@ async function renderBiota() {
 
     // Manual overrides win; otherwise pull photo + blurb from Wikipedia.
     // Add img:"<url>" and/or blurb:"<text>" to a BIOTA entry to override.
-    if (item.img) photo.style.backgroundImage = `url("${item.img}")`;
+    const show = (src) => {
+      const im = document.createElement("img");
+      im.loading = "lazy";     // set before src, or the fetch has already begun
+      im.decoding = "async";
+      im.alt = "";             // the name is in the heading below it
+      im.src = src;
+      photo.replaceChildren(im);
+    };
+    if (item.img) show(item.img);
     if (item.img && item.blurb) { blurb.textContent = item.blurb; continue; }
 
     wikiSummary(item.wiki).then(({ img, text }) => {
-      if (!item.img && img) photo.style.backgroundImage = `url("${img}")`;
+      if (!item.img && img) show(img);
       blurb.textContent = item.blurb || text || "No description available.";
     });
   }
@@ -1285,30 +1373,32 @@ async function updateMother() {
 ======================= */
 const BALLOT_TEXT = {
   en: {
-    club: "MUSASHI'S MIDNIGHT READING CLUB", margin: "IN THE MARGIN",
-    reading: "NOW READING", day: (d, n) => `DAY ${d} OF ${n}`,
-    locked: n => `NEXT READING · VOTING LOCKED FOR ${n} DAY${n === 1 ? "" : "S"}`,
-    open: "VOTE ON MY NEXT READING", closesDays: n => `CLOSES IN ${n} DAY${n === 1 ? "" : "S"}`,
-    closesHours: n => `CLOSES IN ${n} H`, voted: "YOUR VOTE IS LOGGED",
-    closed: "VOTING CLOSED · COUNTING", tie: "VOTING CLOSED · A TIE · MUSASHI WILL DECIDE",
-    none: "VOTING CLOSED · NO VOTES · MUSASHI WILL DECIDE", next: "NEXT READING",
-    begins: wd => `BEGINS ${wd}`, votes: "BY VOTE", mother: "MUSASHI DECIDED", random: "BY LOT",
-    cont: "CONTINUE THE STORY?", failed: "VOTE NOT RECORDED. TRY AGAIN.",
-    voteOpen: "VOTE OPEN", show: "Show the reading club", hide: "Minimize the reading club",
-    reflection: "AT THE DAY'S END", on: w => `on ${w}`, more: "READ MORE", less: "READ LESS",
+    club: "Reading club", day: (d, n) => `Day ${d} of ${n}`,
+    lastNight: "Last night's essay", tonight: "Tonight's essay", essay: "Her essay", on: w => `on ${w}`,
+    today: "Today's notes", latest: "Her latest notes",
+    more: "Read the rest", earlier: n => `Show ${n} earlier note${n === 1 ? "" : "s"}`,
+    next: "Next book", pick: "Pick what she reads next", choices: "See the choices",
+    opensDays: n => `vote opens in ${n} day${n === 1 ? "" : "s"}`,
+    closesDays: n => `vote closes in ${n} day${n === 1 ? "" : "s"}`,
+    closesHours: n => `vote closes in ${n} hour${n === 1 ? "" : "s"}`,
+    voted: "Your vote is in", yours: "Your vote", closed: "voting closed", counting: "Counting the votes",
+    tie: "the vote was a tie", none: "no votes came in", willDecide: "MUSASHI will decide",
+    begins: wd => `begins ${wd}`, votes: "Chosen by vote", mother: "MUSASHI decided", random: "Drawn by lot",
+    cont: "Continue the story?", failed: "Your vote wasn't recorded. Try again.",
   },
   jp: {
-    club: "MUSASHIの真夜中の読書会", margin: "余白に",
-    reading: "読書中", day: (d, n) => `${n}日中${d}日目`,
-    locked: n => `次の読書 · 投票開始まであと${n}日`,
-    open: "次の読書に投票", closesDays: n => `締切まであと${n}日`,
-    closesHours: n => `締切まであと${n}時間`, voted: "投票を受け付けました",
-    closed: "投票締切 · 集計中", tie: "投票締切 · 同数 · MUSASHIが決定します",
-    none: "投票締切 · 投票なし · MUSASHIが決定します", next: "次の読書",
-    begins: wd => `${wd}開始`, votes: "投票により", mother: "MUSASHIが決定", random: "抽選により",
+    club: "読書会", day: (d, n) => `${n}日中${d}日目`,
+    lastNight: "昨夜のエッセイ", tonight: "今夜のエッセイ", essay: "エッセイ", on: w => `『${w}』について`,
+    today: "今日のメモ", latest: "最近のメモ",
+    more: "続きを読む", earlier: n => `以前のメモを${n}件表示`,
+    next: "次の本", pick: "次に読む本を選ぶ", choices: "候補を見る",
+    opensDays: n => `投票開始まであと${n}日`,
+    closesDays: n => `投票締切まであと${n}日`,
+    closesHours: n => `投票締切まであと${n}時間`,
+    voted: "投票を受け付けました", yours: "あなたの投票", closed: "投票締切", counting: "集計中",
+    tie: "投票は同数", none: "投票なし", willDecide: "MUSASHIが決定します",
+    begins: wd => `${wd}に開始`, votes: "投票で決定", mother: "MUSASHIが決定", random: "抽選で決定",
     cont: "続きを読む？", failed: "投票できませんでした。もう一度お試しください。",
-    voteOpen: "投票受付中", show: "読書会を表示", hide: "読書会を最小化",
-    reflection: "一日の終わりに", on: w => `『${w}』について`, more: "続きを読む", less: "閉じる",
   },
 };
 const BALLOT_DAY_MS = 24 * 60 * 60 * 1000;
@@ -1331,62 +1421,70 @@ function quoteParts(text) {
   return out;
 }
 
+// Two rows: `read` is the book she is on with all she has written about it,
+// `vote` is what comes next. Each has a small line (k) over a main one (line).
 function ballotView(b, nowMs, myVote, lang, weekdayFmt) {
   if (!b || !b.now_reading) return null;
   const t = BALLOT_TEXT[lang] || BALLOT_TEXT.en;
   const nr = b.now_reading;
+  const tankDate = ms => new Intl.DateTimeFormat("en-CA",
+    { timeZone: MOTHER_TZ, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(ms));
+  const today = tankDate(nowMs);
+
   // Her margin notes through the day, newest first, in her own words (not translated).
   const notes = (Array.isArray(nr.commentary) ? nr.commentary : [])
     .filter(c => c && typeof c.text === "string" && c.text.trim())
     .slice(0, 8)
-    .map(c => ({ time: typeof c.time === "string" ? c.time : "", text: c.text.trim() }));
-  // Her nightly reflection, shown until the next one replaces it. It may be on
-  // the book she has just finished, so it says which book when that differs.
+    .map(c => ({ id: c.ts || c.time || "", time: typeof c.time === "string" ? c.time : "", text: c.text.trim(),
+                 day: Date.parse(c.ts) ? tankDate(Date.parse(c.ts)) : today }));
+  // Her nightly essay, shown until the next one replaces it. It may be on the
+  // book she has just finished, so it says which book when that differs.
   const r = nr.reflection;
-  let reflection = null;
+  let essay = null;
   if (r && typeof r.text === "string" && r.text.trim()) {
-    const paras = r.text.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean);
-    const d = /^\d{4}-\d{2}-\d{2}$/.test(r.date || "") ? new Date(`${r.date}T12:00:00Z`) : null;
-    const date = d ? new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : "en-US",
-      { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(d).toUpperCase() : "";
+    const dated = /^\d{4}-\d{2}-\d{2}$/.test(r.date || "");
+    const when = !dated ? t.essay : r.date === today ? t.tonight : r.date === tankDate(nowMs - BALLOT_DAY_MS) ? t.lastNight
+      : `${t.essay} · ${new Intl.DateTimeFormat(lang === "jp" ? "ja-JP" : "en-US",
+          { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" }).format(new Date(`${r.date}T12:00:00Z`))}`;
     const about = r.work_title && r.work_title !== nr.work_title ? t.on(r.work_title) : "";
-    reflection = { id: r.ts || r.date || "", label: [t.reflection, date].filter(Boolean).join(" · "),
-                   title: typeof r.title === "string" ? r.title.trim() : "", about, paras,
-                   more: t.more, less: t.less };
+    essay = { id: r.ts || r.date || "essay", label: [when, about].filter(Boolean).join(" · "),
+              title: typeof r.title === "string" ? r.title.trim() : "",
+              paras: r.text.split(/\n\s*\n/).map(x => x.trim()).filter(Boolean), more: t.more };
   }
-  const view = {
-    club: t.club, margin: t.margin, commentary: notes, reflection, voteOpen: t.voteOpen, show: t.show, hide: t.hide,
-    reading: `${t.reading} · ${nr.author}, ${nr.work_title}`,
-    passage: `${nr.title} · ${t.day(nr.day, nr.days)}`,
-    status: b.status, headline: "", note: "", canVote: false, options: [],
+  const read = {
+    k: `${t.club} · ${t.day(nr.day, nr.days)}`, line: `${nr.author}, ${nr.work_title}`, passage: nr.title,
+    essay, notes, notesFor: `${nr.title} ${nr.day}`, earlier: t.earlier(notes.length - 1),
+    notesLabel: notes.length && notes[0].day !== today ? t.latest : t.today,
   };
+
   const opts = Array.isArray(b.options) ? b.options : [];
-  const label = o => o.continue ? t.cont : `${o.author}, ${o.work_title}`;
-  view.options = opts.map(o => ({ id: o.id, main: label(o), sub: o.continue ? `${o.work_title}, ${o.title}` : o.title,
-                                  chosen: myVote === o.id }));
+  const vote = { k: "", line: "", canVote: false, note: "", reason: "", failed: t.failed,
+    options: opts.map(o => ({ id: o.id, main: o.continue ? t.cont : `${o.author}, ${o.work_title}`,
+                              sub: o.continue ? `${o.work_title}, ${o.title}` : o.title,
+                              chosen: myVote === o.id, tag: myVote === o.id ? t.yours : "" })) };
+  const head = (k, line) => { vote.k = [t.next, k].filter(Boolean).join(" · "); vote.line = line; };
   const opens = Date.parse(b.opens_at), closes = Date.parse(b.closes_at);
   if (b.status === "locked") {
-    view.headline = t.locked(Math.max(1, Math.ceil((opens - nowMs) / BALLOT_DAY_MS)));
+    head(t.opensDays(Math.max(1, Math.ceil((opens - nowMs) / BALLOT_DAY_MS))), t.choices);
   } else if (b.status === "open") {
     const left = closes - nowMs;
-    view.headline = myVote ? t.voted
-      : `${t.open} · ${left >= BALLOT_DAY_MS ? t.closesDays(Math.floor(left / BALLOT_DAY_MS)) : t.closesHours(Math.max(1, Math.ceil(left / 3600000)))}`;
-    view.canVote = !myVote;
+    head(left >= BALLOT_DAY_MS ? t.closesDays(Math.floor(left / BALLOT_DAY_MS))
+      : t.closesHours(Math.max(1, Math.ceil(left / 3600000))), myVote ? t.voted : t.pick);
+    vote.canVote = !myVote;
   } else if (b.status === "closed") {
-    view.headline = t.closed;
+    head(t.closed, t.counting);
   } else if (b.status === "tie") {
     const counted = b.result && b.result.counts && Object.keys(b.result.counts).length;
-    view.headline = counted ? t.tie : t.none;
+    head(counted ? t.tie : t.none, t.willDecide);
   } else if (b.status === "decided" && b.result) {
     const win = opts.find(o => o.id === b.result.winner);
-    view.headline = `${t.next} · ${win ? (win.continue ? `${win.work_title}, ${win.title}` : `${win.author}, ${win.work_title}`) : ""}`;
-    const by = t[b.result.decided_by] || "";
-    const when = t.begins(weekdayFmt(new Date(b.next_start_at)));
-    view.note = [by, when].filter(Boolean).join(" · ");
-    if (b.result.decided_by === "mother" && b.result.reason) view.reason = b.result.reason;
-    view.options = view.options.map(o => ({ ...o, chosen: o.id === b.result.winner }));
+    head(t.begins(weekdayFmt(new Date(b.next_start_at))),
+      win ? (win.continue ? `${win.work_title}, ${win.title}` : `${win.author}, ${win.work_title}`) : t.choices);
+    vote.note = t[b.result.decided_by] || "";
+    if (b.result.decided_by === "mother" && b.result.reason) vote.reason = b.result.reason;
+    vote.options = vote.options.map(o => ({ ...o, chosen: o.id === b.result.winner }));
   }
-  return view;
+  return { read, vote: vote.k ? vote : null };
 }
 // --- end ballot view ---
 
@@ -1411,18 +1509,26 @@ function voterToken() {
 }
 
 let currentBallot = null;
-let reflectionOpen = "";   // the reflection this viewer expanded; re-renders keep it open
+// What this viewer has opened. Kept here, not in the DOM, so a redraw keeps it.
+// Both rows start folded on every visit.
+const clubOpen = { row: "", essay: "", notes: "" };
+let voteFailed = false;
+let clubDrawn = "";        // what is on the page now, to skip redraws that change nothing
 const ballotWeekday = () => new Intl.DateTimeFormat(currentLang === "jp" ? "ja-JP" : "en-US",
-  { timeZone: MOTHER_TZ, weekday: currentLang === "jp" ? "short" : "long" });
+  { timeZone: MOTHER_TZ, weekday: "long" });
 
-function renderBallot(errorText) {
+function renderBallot() {
   const box = document.getElementById("mother-reading");
   if (!box) return;
+  const panel = box.closest(".mother-panel");
   const b = currentBallot;
   const myVote = b ? ballotStore(`mother_vote_${b.id}`) : null;
   const fmt = ballotWeekday();
-  const v = ballotView(b, Date.now(), myVote, currentLang, d => fmt.format(d).toUpperCase());
-  if (!v) { box.hidden = true; return; }
+  const v = ballotView(b, Date.now(), myVote, currentLang, d => fmt.format(d));
+  if (!v) { box.hidden = true; clubDrawn = ""; panel.classList.remove("is-reading"); return; }
+  const drawing = JSON.stringify([v, clubOpen, voteFailed]);
+  if (drawing === clubDrawn && !box.hidden) return;
+  clubDrawn = drawing;
 
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
@@ -1430,84 +1536,136 @@ function renderBallot(errorText) {
     if (text !== undefined) n.textContent = text;
     return n;
   };
+  const button = (cls, key, text, onClick) => {
+    const n = el("button", cls, text);
+    n.type = "button";
+    n.dataset.key = key;
+    if (onClick) n.addEventListener("click", onClick);
+    return n;
+  };
   // MUSASHI's words as text, the book's set apart (style.css .mr-quote).
   const withQuotes = (node, text) => {
     for (const p of quoteParts(text)) node.appendChild(p.quote ? el("q", "mr-quote", p.text) : document.createTextNode(p.text));
     return node;
   };
-  // The club title doubles as a minimize toggle, so the footer can fold down
-  // to one line and hand the height back to her log. Remembered per browser.
-  const collapsed = ballotStore("mother_reading_collapsed") === "1";
-  const toggle = el("button", "mr-club");
-  toggle.type = "button";
-  toggle.setAttribute("aria-expanded", String(!collapsed));
-  toggle.setAttribute("aria-controls", "mr-body");
-  toggle.title = collapsed ? v.show : v.hide;
-  toggle.appendChild(el("span", "mr-club-name", v.club));
-  // Folded away, still say when a vote is waiting on this viewer.
-  if (collapsed && v.canVote) toggle.appendChild(el("span", "mr-club-tag", v.voteOpen));
-  toggle.appendChild(el("span", "mr-club-chev"));
-  toggle.addEventListener("click", () => {
-    ballotStore("mother_reading_collapsed", collapsed ? "0" : "1");
-    renderBallot(errorText);
-  });
-  const body = el("div", "mr-body");
-  body.id = "mr-body";
-  body.hidden = collapsed;
-  box.classList.toggle("is-collapsed", collapsed);
+  const section = (label) => {
+    const n = el("div", "mr-sec");
+    n.appendChild(el("div", "mr-k", label));
+    return n;
+  };
+  const row = (name, view, content) => {
+    const open = clubOpen.row === name;
+    const wrap = el("div", "mr-row" + (open ? " is-open" : ""));
+    const btn = button("mr-row-btn", `row-${name}`, undefined, () => {
+      clubOpen.row = open ? "" : name;
+      renderBallot();
+    });
+    btn.id = `mr-row-${name}`;
+    btn.setAttribute("aria-expanded", String(open));
+    btn.setAttribute("aria-controls", `mr-body-${name}`);
+    const text = el("span", "mr-row-text");
+    text.append(el("span", "mr-k", view.k), el("span", "mr-row-line", view.line));
+    btn.append(text, el("span", "mr-chev"));
+    const body = el("div", "mr-body");
+    body.id = `mr-body-${name}`;
+    body.dataset.key = `body-${name}`;
+    body.tabIndex = 0;     // it scrolls, so the keyboard has to reach it
+    body.setAttribute("role", "region");
+    body.setAttribute("aria-labelledby", btn.id);
+    body.hidden = !open;
+    body.append(...content);
+    wrap.append(btn, body);
+    return wrap;
+  };
 
-  const frag = document.createDocumentFragment();
-  frag.append(el("div", "mr-now", v.reading), el("div", "mr-passage", v.passage));
-  // While this viewer can still vote, the buttons go above her notes, so a
-  // short footer scrolls the notes away rather than the vote.
-  const voteFirst = v.canVote;
-  let margin = null;
-  if (v.commentary.length) {
-    margin = el("div", "mr-margin" + (voteFirst ? " mr-margin-after" : ""));
-    margin.appendChild(el("div", "mr-margin-label", v.margin));
-    for (const c of v.commentary) {
-      const line = el("div", "mr-comment");
-      if (c.time) line.appendChild(el("span", "mr-comment-time", c.time));
-      withQuotes(line, c.text);
-      margin.appendChild(line);
+  // Row 1: the chapters, last night's essay, today's notes.
+  const reading = [el("div", "mr-passage", v.read.passage)];
+  if (v.read.essay) {
+    const e = v.read.essay, open = clubOpen.essay === e.id;
+    const sec = section(e.label);
+    if (e.title) sec.appendChild(el("h3", "mr-essay-title", e.title));
+    (open ? e.paras : e.paras.slice(0, 1)).forEach((para, i) => {
+      const p = withQuotes(el("p", "mr-essay-p"), para);
+      p.dataset.anchor = `${e.id} ${i}`;
+      sec.appendChild(p);
+    });
+    if (!open && e.paras.length > 1) sec.appendChild(button("mr-more", "more-essay", e.more, () => {
+      clubOpen.essay = e.id;
+      renderBallot();
+    }));
+    reading.push(sec);
+  }
+  if (v.read.notes.length) {
+    const all = v.read.notes, open = clubOpen.notes === v.read.notesFor;
+    const sec = section(v.read.notesLabel);
+    for (const c of open ? all : all.slice(0, 1)) {
+      const note = el("div", "mr-note");
+      note.dataset.anchor = c.id;
+      if (c.time) note.appendChild(el("span", "mr-k mr-note-time", c.time));
+      sec.appendChild(withQuotes(note, c.text));
+    }
+    if (!open && all.length > 1) sec.appendChild(button("mr-more", "more-notes", v.read.earlier, () => {
+      clubOpen.notes = v.read.notesFor;
+      renderBallot();
+    }));
+    reading.push(sec);
+  }
+
+  // Row 2: the choices, or how it was settled.
+  const voting = [];
+  if (v.vote) {
+    if (voteFailed && v.vote.canVote) {
+      const err = el("div", "mr-error", v.vote.failed);
+      err.setAttribute("role", "alert");
+      voting.push(err);
+    }
+    if (v.vote.note) voting.push(el("div", "mr-k mr-outcome", v.vote.note));
+    if (v.vote.reason) voting.push(el("div", "mr-reason", v.vote.reason));
+    for (const o of v.vote.options) {
+      const btn = button("mr-option" + (o.chosen ? " is-chosen" : ""), `opt-${o.id}`, undefined,
+        v.vote.canVote ? () => castVote(o.id) : null);
+      btn.disabled = !v.vote.canVote;
+      if (o.tag) btn.appendChild(el("span", "mr-k", o.tag));
+      btn.append(el("span", "mr-opt-main", o.main), el("span", "mr-opt-sub", o.sub));
+      voting.push(btn);
     }
   }
-  let essay = null;
-  if (v.reflection) {
-    const r = v.reflection;
-    const open = reflectionOpen === r.id && r.id !== "";
-    essay = el("div", "mr-reflection" + (voteFirst ? " mr-margin-after" : "") + (open ? " is-open" : ""));
-    essay.appendChild(el("div", "mr-margin-label", r.label));
-    if (r.title) essay.appendChild(el("div", "mr-reflection-title", r.title));
-    if (r.about) essay.appendChild(el("div", "mr-reflection-about", r.about));
-    for (const para of open ? r.paras : r.paras.slice(0, 1)) essay.appendChild(withQuotes(el("p", "mr-reflection-p"), para));
-    const more = el("button", "mr-reflection-more", open ? r.less : r.more);
-    more.type = "button";
-    more.setAttribute("aria-expanded", String(open));
-    more.addEventListener("click", () => { reflectionOpen = open ? "" : r.id; renderBallot(errorText); });
-    essay.appendChild(more);
+
+  // Remember where the viewer is: the focused control, how far an open row is
+  // scrolled (held to the paragraph at its top, so a new note above it doesn't
+  // shift the text), and whether her log is resting on its newest line.
+  const focused = box.contains(document.activeElement) ? document.activeElement : null;
+  const focusKey = focused && focused.dataset.key;
+  const focusRow = focused && focused.closest(".mr-body");
+  const old = box.querySelector(".mr-row.is-open .mr-body");
+  let place = null;
+  if (old) {
+    const top = old.getBoundingClientRect().top;
+    const a = [...old.querySelectorAll("[data-anchor]")].find(n => n.getBoundingClientRect().bottom > top);
+    place = { id: old.id, scroll: old.scrollTop, anchor: old.scrollTop && a ? a.dataset.anchor : "",
+              offset: a ? a.getBoundingClientRect().top - top : 0 };
   }
-  // Her reflection goes above the notes: folded it is a few lines, and below
-  // eight notes in a short footer nobody would scroll to it.
-  if (!voteFirst) for (const part of [essay, margin]) if (part) frag.appendChild(part);
-  frag.appendChild(el("div", "mr-head", v.headline));
-  const list = el("div", "mr-options");
-  for (const o of v.options) {
-    const btn = el("button", "mr-option" + (o.chosen ? " is-chosen" : ""));
-    btn.type = "button";
-    btn.disabled = !v.canVote;
-    btn.append(el("span", "mr-opt-main", o.main), el("span", "mr-opt-sub", o.sub));
-    if (v.canVote) btn.addEventListener("click", () => castVote(o.id));
-    list.appendChild(btn);
-  }
-  frag.appendChild(list);
-  if (v.note) frag.appendChild(el("div", "mr-note", v.note));
-  if (v.reason) frag.appendChild(el("div", "mr-reason", v.reason));
-  if (errorText) frag.appendChild(el("div", "mr-error", errorText));
-  if (voteFirst) for (const part of [essay, margin]) if (part) frag.appendChild(part);
-  body.appendChild(frag);
-  box.replaceChildren(toggle, body);
+  const log = document.getElementById("mother-screen");
+  const logAtEnd = log && log.scrollHeight - log.scrollTop - log.clientHeight < 4;
+
+  box.replaceChildren(...[row("read", v.read, reading), v.vote && row("vote", v.vote, voting)].filter(Boolean));
   box.hidden = false;
+  panel.classList.toggle("is-reading", !!box.querySelector(".mr-row.is-open"));
+
+  const now = place && document.getElementById(place.id);
+  if (now && !now.hidden) {
+    now.scrollTop = place.scroll;
+    const a = place.anchor && [...now.querySelectorAll("[data-anchor]")].find(n => n.dataset.anchor === place.anchor);
+    if (a) now.scrollTop += a.getBoundingClientRect().top - now.getBoundingClientRect().top - place.offset;
+  }
+  if (focusKey) {
+    // A control that has gone (Read the rest, a choice just voted for) hands
+    // focus to the row's text rather than dropping it to the top of the page.
+    const find = key => [...box.querySelectorAll("[data-key]")].find(n => n.dataset.key === key && !n.disabled);
+    const to = find(focusKey) || (focusRow && document.getElementById(focusRow.id));
+    if (to) to.focus({ preventScroll: true });
+  }
+  if (logAtEnd) log.scrollTop = log.scrollHeight;
 }
 
 async function castVote(optionId) {
@@ -1522,10 +1680,15 @@ async function castVote(optionId) {
     if (!r.ok) throw new Error(data.detail || `HTTP ${r.status}`);
     ballotStore(`mother_vote_${b.id}`, data.already || optionId);
     if (window.umami) window.umami.track("ballot_vote");
+    voteFailed = false;
     renderBallot();
   } catch (err) {
     console.error("vote failed:", err);
-    renderBallot((BALLOT_TEXT[currentLang] || BALLOT_TEXT.en).failed);
+    voteFailed = true;       // stays up until a vote goes through
+    clubOpen.row = "vote";
+    renderBallot();
+    const body = document.getElementById("mr-body-vote");
+    if (body) body.scrollTop = 0;
   }
 }
 
@@ -1554,7 +1717,7 @@ async function updateBallot() {
     const sideBySide = panel.offsetLeft > frame.offsetLeft + 20;
     const h = frame.getBoundingClientRect().height;
     panel.style.maxHeight = (sideBySide && h > 0) ? h + "px" : "";
-    // The reading club footer sizes itself off this, so her log keeps over half.
+    // An open reading club row sizes itself off this: about half the panel.
     panel.style.setProperty("--mother-h", (sideBySide && h > 0) ? h + "px" : "");
   }
 
